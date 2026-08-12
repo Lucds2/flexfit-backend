@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  name         String
+  email        String        @unique
+  phone        String?
+  createdAt    DateTime      @default(now())
+  password     String
+  role         String        @default("ALUNO")
+  appointments Appointment[]
+  workouts     Workout[]
+}
+
+model Appointment {
+  id        String   @id @default(uuid())
+  userId    String
+  date      DateTime
+  focus     String
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  workoutId String?
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workout   Workout? @relation(fields: [workoutId], references: [id])
+}
+
+model Workout {
+  id           String        @id @default(uuid())
+  userId       String
+  title        String
+  completed    Boolean       @default(false)
+  description  String
+  createdAt    DateTime      @default(now())
+  appointments Appointment[]
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
